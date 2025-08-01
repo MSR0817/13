@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>自然保护区监管效能三维分析</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+        }
+        .dashboard {
+            display: flex;
+            width: 1200px;
+            margin: 30px auto;
+            gap: 25px;
+        }
+        .panel {
+            flex: 1;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.05);
+            padding: 20px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 28px rgba(0,0,0,0.08);
+        }
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+        #chart1, #chart2, #chart3 {
+            height: 360px;
+            width: 100%;
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            color: #475569;
+            background: #f8fafc;
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            margin-right: 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <!-- 监测能力对比 -->
+    <div class="panel">
+        <div class="panel-title">监测能力对比 (2018 vs 2021)</div>
+        <div id="chart1"></div>
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background:#DBED9B;"></div>
+                <span>传统监管</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background:#FDCFD5;"></div>
+                <span>无人机监管</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 空间分布分析 -->
+    <div class="panel">
+        <div class="panel-title">违规活动空间分布 (2000年监测)</div>
+        <div id="chart2"></div>
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background:#FF97AE;"></div>
+                <span>核心区</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background:#FDCFD5;"></div>
+                <span>缓冲区</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background:#F16588;"></div>
+                <span>实验区</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 规划对比分析 -->
+    <div class="panel">
+        <div class="panel-title">各级保护区问题分布</div>
+        <div id="chart3"></div>
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background:#DBED9B;"></div>
+                <span>违规面积</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 监测能力对比 - 雷达图
+    var chart1 = echarts.init(document.getElementById('chart1'));
+    var option1 = {
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(255,255,255,0.98)',
+            borderColor: '#e2e8f0',
+            borderWidth: 1,
+            textStyle: {
+                color: '#334155'
+            },
+            formatter: function(params) {
+                var traditionalData = ['1公顷', '平均15起', '3-7天', '65%'];
+                var droneData = ['0.04公顷', '平均92起', '4小时内', '92%'];
+                var improvements = ['提升2500%', '提升513%', '缩短95%', '提高27个百分点'];
+
+                return `
+                    <div style="font-weight:600;margin-bottom:8px;color:#F16588">${params.name}</div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                        <span style="color:#DBED9B">传统监管:</span>
+                        <span>${traditionalData[params.dataIndex]}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                        <span style="color:#FDCFD5">无人机监管:</span>
+                        <span>${droneData[params.dataIndex]}</span>
+                    </div>
+                    <div style="color:#FF97AE;margin-top:6px;font-weight:500">${improvements[params.dataIndex]}</div>
+                `;
+            }
+        },
+        radar: {
+            indicator: [
+                { name: '最小识别面积', max: 100 },
+                { name: '违法\n发现量', max: 100 },
+                { name: '案件核实时间', max: 100 },
+                { name: '执法\n准确率', max: 100 }
+            ],
+            radius: '65%',
+            axisName: {
+                color: '#475569',
+                fontSize: 12,
+                lineHeight: 16
+            },
+            splitArea: {
+                areaStyle: {
+                    color: ['rgba(219, 237, 155, 0.1)']
+                }
+            },
+            splitLine: {
+                lineStyle: {
+                    color: 'rgba(253, 207, 213, 0.3)'
+                }
+            },
+            axisLine: {
+                lineStyle: {
+                    color: 'rgba(255, 151, 174, 0.3)'
+                }
+            }
+        },
+        series: [{
+            type: 'radar',
+            data: [
+                {
+                    value: [20, 15, 30, 65],
+                    name: '传统监管',
+                    areaStyle: {
+                        color: 'rgba(219, 237, 155, 0.3)',
+                    },
+                    itemStyle: {
+                        color: '#DBED9B'
+                    },
+                    lineStyle: {
+                        width: 2,
+                        color: '#DBED9B'
+                    }
+                },
+                {
+                    value: [95, 92, 95, 92],
+                    name: '无人机监管',
+                    areaStyle: {
+                        color: 'rgba(253, 207, 213, 0.3)',
+                    },
+                    itemStyle: {
+                        color: '#FDCFD5'
+                    },
+                    lineStyle: {
+                        width: 2,
+                        color: '#FDCFD5'
+                    }
+                }
+            ]
+        }],
+        color: ['#DBED9B', '#FDCFD5']
+    };
+
+    // 空间分布分析 - 饼图
+    var chart2 = echarts.init(document.getElementById('chart2'));
+    var option2 = {
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(255,255,255,0.98)',
+            borderColor: '#e2e8f0',
+            borderWidth: 1,
+            textStyle: {
+                color: '#334155'
+            },
+            formatter: function(params) {
+                var cases = {
+                    '核心区': '其他人工设施 (93.13%)',
+                    '缓冲区': '道路建设',
+                    '实验区': '农业扩张'
+                };
+                var locations = [
+                    '23°15′40″N, 114°26′6″E',
+                    '23°18′12″N, 114°23′45″E',
+                    '23°12′33″N, 114°29′18″E'
+                ];
+
+                return `
+                    <div style="font-weight:600;margin-bottom:6px;color:#F16588">${params.name}</div>
+                    <div style="margin-bottom:4px">占比: <span style="font-weight:500">${params.percent}%</span></div>
+                    <div style="margin-bottom:4px">主要违规: ${cases[params.name]}</div>
+                    <div>典型案例: ${locations[params.dataIndex]}</div>
+                `;
+            }
+        },
+        series: [{
+            type: 'pie',
+            radius: ['42%', '72%'],
+            center: ['50%', '50%'],
+            avoidLabelOverlap: true,
+            itemStyle: {
+                borderRadius: 8,
+                borderColor: '#fff',
+                borderWidth: 2
+            },
+            label: {
+                show: true,
+                formatter: function(params) {
+                    return params.name + ': ' + params.percent + '%';
+                },
+                fontSize: 12,
+                color: '#334155',
+                position: function(pos) {
+                    // 调整核心区和实验区标签位置
+                    var result = [pos[0], pos[1]];
+                    if(params.name === '核心区') {
+                        result[0] = pos[0] > 0.5 ? pos[0] + 15 : pos[0] - 15;
+                    } else if(params.name === '实验区') {
+                        result[0] = pos[0] > 0.5 ? pos[0] + 15 : pos[0] - 15;
+                    }
+                    return result;
+                }
+            },
+            labelLine: {
+                lineStyle: {
+                    color: function(params) {
+                        return params.dataIndex === 0 ? '#FF97AE' :
+                               params.dataIndex === 2 ? '#F16588' : '#FDCFD5';
+                    },
+                    width: 1.5
+                },
+                length: 15,
+                length2: function(params) {
+                    return params.name === '核心区' ? 30 :
+                           params.name === '实验区' ? 30 : 15;
+                },
+                smooth: 0.2
+            },
+            emphasis: {
+                label: {
+                    show: true,
+                    fontWeight: 'bold'
+                },
+                itemStyle: {
+                    shadowBlur: 10,
+                    shadowOffsetX: 0,
+                    shadowColor: 'rgba(241, 101, 136, 0.3)'
+                }
+            },
+            data: [
+                {
+                    value: 40.89,
+                    name: '核心区',
+                    itemStyle: { color: '#FF97AE' }
+                },
+                {
+                    value: 0.44,
+                    name: '缓冲区',
+                    itemStyle: { color: '#FDCFD5' }
+                },
+                {
+                    value: 58.67,
+                    name: '实验区',
+                    itemStyle: { color: '#F16588' }
+                }
+            ]
+        }],
+        color: ['#FF97AE', '#FDCFD5', '#F16588']
+    };
+
+    // 规划对比分析 - 柱状图
+    var chart3 = echarts.init(document.getElementById('chart3'));
+    var option3 = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'shadow',
+                shadowStyle: {
+                    color: 'rgba(219, 237, 155, 0.2)'
+                }
+            },
+            backgroundColor: 'rgba(255,255,255,0.98)',
+            borderColor: '#e2e8f0',
+            borderWidth: 1,
+            textStyle: {
+                color: '#334155'
+            },
+            formatter: function(params) {
+                var problems = {
+                    '国家级': '零星农业活动',
+                    '省级': '旅游设施扩建',
+                    '市级': '工矿开发',
+                    '县级': '多种类型混合'
+                };
+                var areas = {
+                    '国家级': '核心区边缘',
+                    '省级': '实验区农用地带',
+                    '市级': '缓冲区外围',
+                    '县级': '整个保护区范围'
+                };
+
+                return `
+                    <div style="font-weight:600;margin-bottom:6px;color:#DBED9B">${params[0].name}保护区</div>
+                    <div style="margin-bottom:4px">违规面积: <span style="font-weight:500">${params[0].value}公顷</span></div>
+                    <div style="margin-bottom:4px">主要问题: ${problems[params[0].name]}</div>
+                    <div>重点区域: ${areas[params[0].name]}</div>
+                `;
+            }
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            top: '10%',
+            containLabel: true
+        },
+        xAxis: {
+            type: 'category',
+            data: ['国家级', '省级', '市级', '县级'],
+            axisLine: {
+                lineStyle: {
+                    color: '#e2e8f0'
+                }
+            },
+            axisLabel: {
+                color: '#475569',
+                fontSize: 12
+            },
+            axisTick: {
+                alignWithLabel: true
+            }
+        },
+        yAxis: {
+            type: 'value',
+            name: '违规面积(公顷)',
+            nameTextStyle: {
+                color: '#475569',
+                padding: [0, 0, 0, 40],
+                fontSize: 12
+            },
+            axisLine: {
+                lineStyle: {
+                    color: '#e2e8f0'
+                }
+            },
+            axisLabel: {
+                color: '#475569',
+                fontSize: 12
+            },
+            splitLine: {
+                lineStyle: {
+                    color: '#f1f5f9'
+                }
+            }
+        },
+        series: [{
+            type: 'bar',
+            barWidth: '50%',
+            data: [0.73, 62.95, 43.99, 62.02],
+            itemStyle: {
+                color: function(params) {
+                    return new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: '#DBED9B' },
+                        { offset: 1, color: '#B8D98A' }
+                    ]);
+                },
+                borderRadius: [6, 6, 0, 0],
+                shadowColor: 'rgba(219, 237, 155, 0.3)',
+                shadowBlur: 6,
+                shadowOffsetY: 3
+            },
+            label: {
+                show: true,
+                position: 'top',
+                formatter: '{c}公顷',
+                color: '#475569',
+                fontSize: 12
+            },
+            emphasis: {
+                itemStyle: {
+                    shadowColor: 'rgba(219, 237, 155, 0.5)',
+                    shadowBlur: 10
+                }
+            }
+        }],
+        color: ['#DBED9B']
+    };
+
+    chart1.setOption(option1);
+    chart2.setOption(option2);
+    chart3.setOption(option3);
+
+    // 响应式调整
+    window.addEventListener('resize', function() {
+        chart1.resize();
+        chart2.resize();
+        chart3.resize();
+    });
+</script>
+</body>
+</html>
